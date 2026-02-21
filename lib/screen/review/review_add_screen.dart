@@ -90,6 +90,9 @@ class _ReviewAddScreenState extends State<ReviewAddScreen> {
               );
             },
           ),
+          const SizedBox(height: 16),
+          if (state is ReviewAddErrorState)
+            Text(state.message, style: const TextStyle(color: Colors.red)),
         ],
       ),
     );

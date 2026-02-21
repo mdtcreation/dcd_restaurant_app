@@ -30,7 +30,7 @@ class ReviewAddProvider extends ChangeNotifier {
       }
     } on Exception catch (e) {
       _resultState = ReviewAddErrorState(
-        "Terjadi Kesalahan dalam menambahkan review. $e",
+        "Terjadi Kesalahan dalam menambahkan review. Periksa koneksi Internet Anda dan coba lagi.",
       );
       notifyListeners();
     }
