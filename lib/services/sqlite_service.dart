@@ -31,7 +31,7 @@ class SqliteService {
   Future<int> insertItem(Restaurant rest) async {
     final db = await _initializeDb();
 
-    final data = rest.toJson();
+    final data = rest.toDBJson();
     final id = await db.insert(
       _tableName,
       data,

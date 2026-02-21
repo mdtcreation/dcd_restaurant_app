@@ -66,4 +66,13 @@ class Restaurant {
     "pictureId": pictureId,
     "rating": rating,
   };
+
+  Map<String, dynamic> toDBJson() => {
+    "id": id,
+    "name": name,
+    "description": description,
+    "city": city,
+    "pictureId": pictureId,
+    "rating": rating,
+  };
 }
