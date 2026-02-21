@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -26,8 +27,12 @@ class LocalNotificationService {
 
   Future<void> configureLocalTimeZone() async {
     tz.initializeTimeZones();
-    final TimezoneInfo timeZoneName = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timeZoneName.identifier));
+    try {
+      final timeZoneName = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timeZoneName.identifier));
+    } catch (e) {
+      tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
+    }
   }
 
   tz.TZDateTime _nextInstanceOfElevenAM() {
@@ -102,12 +107,17 @@ class LocalNotificationService {
     String channelId = "1",
     String channelName = "Schedule Notification",
   }) async {
+    print('[DEBUG] Scheduling notification dengan ID: $id');
+
     final androidPlatformChannelSpecifics = AndroidNotificationDetails(
       channelId,
       channelName,
       importance: Importance.max,
       priority: Priority.high,
       ticker: 'ticker',
+      ledColor: const Color.fromARGB(255, 255, 0, 0),
+      ledOnMs: 1000,
+      ledOffMs: 3000,
     );
     const iOSPlatformChannelSpecifics = DarwinNotificationDetails();
 
@@ -117,16 +127,30 @@ class LocalNotificationService {
     );
 
     final datetimeSchedule = _nextInstanceOfElevenAM();
+    print('[DEBUG] Notifikasi akan dijadwalkan untuk: $datetimeSchedule');
 
-    await flutterLocalNotificationsPlugin.zonedSchedule(
-      id: id,
-      title: 'Lunch Time is Coming!',
-      body: 'Can\'t thinnk any place to eat? We can Help You!',
-      scheduledDate: datetimeSchedule,
-      notificationDetails: notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
+    try {
+      await flutterLocalNotificationsPlugin.zonedSchedule(
+        id: id,
+        title: 'Lunch Time is Coming!',
+        body: 'Can\'t think any place to eat? We can Help You!',
+        scheduledDate: datetimeSchedule,
+        notificationDetails: notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+      print('[DEBUG]  Notifikasi BERHASIL dijadwalkan!');
+
+      final pending = await flutterLocalNotificationsPlugin
+          .pendingNotificationRequests();
+      print('[DEBUG] Total pending notifications: ${pending.length}');
+      for (var notif in pending) {
+        print('[DEBUG]   - ID: ${notif.id}, Title: ${notif.title}');
+      }
+    } catch (e) {
+      print('[ERROR]  Gagal schedule notifikasi: $e');
+      print('[ERROR] Stack trace: ${StackTrace.current}');
+    }
   }
 
   Future<List<PendingNotificationRequest>> pendingNotificationRequests() async {

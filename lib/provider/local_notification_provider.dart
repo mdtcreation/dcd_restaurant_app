@@ -18,9 +18,9 @@ class LocalNotificationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void scheduleDailyElevenAMNotification() {
+  Future<void> scheduleDailyElevenAMNotification() async {
     _notificationId += 1;
-    flutterNotificationService.scheduleDailyElevenAMNotification(
+    await flutterNotificationService.scheduleDailyElevenAMNotification(
       id: _notificationId,
     );
   }

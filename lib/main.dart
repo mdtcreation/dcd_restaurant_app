@@ -27,6 +27,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  final localNotificationService = LocalNotificationService();
+  await localNotificationService.init();
+  await localNotificationService.configureLocalTimeZone();
 
   runApp(
     MultiProvider(
@@ -66,11 +69,7 @@ void main() async {
             return SettingProvider(saved);
           },
         ),
-        Provider(
-          create: (context) => LocalNotificationService()
-            ..init()
-            ..configureLocalTimeZone(),
-        ),
+        Provider(create: (context) => localNotificationService),
         ChangeNotifierProvider(
           create: (context) => LocalNotificationProvider(
             context.read<LocalNotificationService>(),

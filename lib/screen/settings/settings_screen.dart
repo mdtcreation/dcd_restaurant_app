@@ -109,7 +109,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           await shPref.saveSetting(newSets);
 
                           if (vale) {
-                            locNotif.scheduleDailyElevenAMNotification();
+                            await locNotif.scheduleDailyElevenAMNotification();
                           } else {
                             await locNotif.checkPendingNotificationRequests(
                               context,
